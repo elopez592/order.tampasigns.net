@@ -100,6 +100,42 @@ def test_revision_request_requires_new_proof(env):
     assert client.get('/api/portal/job').json()['proofs'][0]['status']=='changes_requested'
 
 
+def test_owner_waiver_clears_only_current_proof_without_customer_approval(env):
+    app, admin, employee = env
+    jid = create_banner(admin)
+    finalize(admin, jid)
+    client = portal(app, admin, jid)
+    accept(client)
+    pid = proof(admin, jid)
+    decision = client.post(f'/api/portal/proofs/{pid}/decision', json={
+        'action': 'request_changes', 'name': 'Client', 'comment': 'What about installation?'})
+    assert decision.status_code == 200
+    url = f'/api/staff/jobs/{jid}/proofs/{pid}/waive'
+    job = admin.get(f'/api/staff/jobs/{jid}').json()
+    body = {'reason': 'Installation is separate.', 'quote_version': job['quote_version']}
+    assert employee.post(url, json=body).status_code == 403
+    assert admin.post(url, json={**body, 'quote_version': -1}).status_code == 409
+    assert admin.post(url, json=body).status_code == 200
+    assert admin.post(url, json=body).status_code == 200
+    job = admin.get(f'/api/staff/jobs/{jid}').json()
+    current = job['proofs'][0]
+    assert current['status'] == 'approval_waived'
+    assert [d['action'] for d in current['decisions']] == ['request_changes']
+    assert current['terms_acceptance'] is None
+    assert sum(e['action'] == 'proof.approval_waived' for e in job['events']) == 1
+    assert admin.post(f'/api/staff/jobs/{jid}/proofs/{pid}/send').status_code == 409
+    tasks = job['tasks']
+    finish(employee, tasks[0]['id'])
+    finish(employee, tasks[2]['id'])
+    assert task_action(employee, tasks[1]['id'], 'start').status_code == 409
+    assert payment(admin, jid, job['totals']['deposit_cents']/100).status_code == 200
+    finish(employee, tasks[1]['id'])
+    assert admin.get(f'/api/staff/jobs/{jid}').json()['stage'] == 'ready'
+    proof(admin, jid)
+    assert admin.post(url, json=body).status_code == 409
+    assert task_action(employee, tasks[3]['id'], 'start').status_code == 409
+
+
 def test_payment_reporting_never_marks_paid(env):
     app,admin,employee=env
     jid=create_banner(admin);finalize(admin,jid)
