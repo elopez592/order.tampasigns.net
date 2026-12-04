@@ -1829,6 +1829,27 @@ def create_app(data_dir=None, demo=None, platform=True) -> FastAPI:
                    'email_reference': email_reference, 'sha256': asset['sha256']}, True)
         return {'ok': True}
 
+    @app.post('/api/staff/jobs/{job_id}/proofs/{proof_id}/waive')
+    def waive_proof_approval(job_id: int, proof_id: int, payload: dict = Body(...), user=Depends(require_admin)):
+        reason = text(payload.get('reason', ''), 'Reason for waiver', 1000, True)
+        with transaction(database, True) as conn:
+            job = get_job(conn, job_id)
+            proof = latest_proof(conn, job_id)
+            if job['archived'] or not proof or proof['id'] != proof_id:
+                raise HTTPException(409, 'Select the current proof on an active job.')
+            if not job['published'] or job['accepted_version'] != job['quote_version'] or payload.get('quote_version') != job['quote_version']:
+                raise HTTPException(409, 'Review the current accepted quote before waiving approval.')
+            if proof['status'] == 'approval_waived':
+                return {'ok': True}
+            if proof['status'] not in ('pending', 'changes_requested') or production_started(conn, job_id):
+                raise HTTPException(409, 'Approval can only be waived for an undecided or change-requested proof before production.')
+            if json.loads(proof['specs']) != proof_specs(job):
+                raise HTTPException(409, 'The proof scope differs from the accepted quote.')
+            conn.execute("UPDATE proofs SET status='approval_waived' WHERE id=?", (proof_id,))
+            audit(conn, job_id, actor(user), 'proof.approval_waived',
+                  {'proof_id': proof_id, 'proof_version': proof['version'], 'quote_version': job['quote_version'], 'reason': reason})
+        return {'ok': True}
+
     @app.post('/api/staff/jobs/{job_id}/proofs/{proof_id}/send')
     def send_proof_for_approval(job_id: int, proof_id: int, request: Request, user=Depends(require_staff)):
         with transaction(database, True) as conn:

@@ -72,7 +72,7 @@ def gate_reason(conn, job, task) -> str:
         if survey_pending(conn, job['id']):
             return 'Requested site survey and verified measurements must be completed.'
         proof = latest_proof(conn, job['id'])
-        if not proof or proof['status'] != 'approved':
+        if not proof or proof['status'] not in ('approved', 'approval_waived'):
             return 'Latest complete proof package must be approved.'
         specs = [{key: line[key] for key in ('name','description','width','height','quantity')}
                  for line in json.loads(job['quote_snapshot'])['lines']]
@@ -94,7 +94,7 @@ def stage(conn, job, tasks=None):
     if not job['published'] or job['accepted_version'] != job['quote_version']:
         return 'quote'
     proof = latest_proof(conn, job['id'])
-    if proof and proof['status'] == 'approved' and totals(conn, job)['deposit_remaining_cents'] == 0:
+    if proof and proof['status'] in ('approved', 'approval_waived') and totals(conn, job)['deposit_remaining_cents'] == 0:
         next_production = next((t for t in tasks if t['gate'] == 'production' and t['status'] != 'done'), None)
         if next_production is not None and not gate_reason(conn, job, next_production):
             return 'ready'
