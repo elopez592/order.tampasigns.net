@@ -23,6 +23,7 @@ from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Request, 
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.middleware.cors import CORSMiddleware
 
 from .db import initialize, transaction, settings, audit, now
 from .security import digest, password_matches, password_hash, text, email, payment_url, rate_limit
@@ -435,6 +436,7 @@ def create_app(data_dir=None, demo=None, platform=True) -> FastAPI:
     if production and '*' in allowed_hosts:
         raise RuntimeError('Do not use a wildcard ALLOWED_HOSTS in production.')
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+    app.add_middleware(CORSMiddleware, allow_origins=['https://www.tampasigns.net'], allow_methods=['POST'], allow_headers=['Content-Type'])
 
     def throttle(request, scope, limit, seconds=300):
         ip = request.client.host if request.client else 'unknown'

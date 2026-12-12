@@ -401,6 +401,62 @@ def upgrade_catalog(database):
             minimum_price='0', labor_minutes_per_unit='0', waste_percent='0',
             default_width='1', default_height='1',
             description='Build your own sticker pack with multiple designs, up to 4 inches per side. Every bag includes a cardstock header, packaging and assembly. Custom header artwork is optional. Package size may vary. Calculate your bundle price and check out online. Shop proofs are prepared after payment and approved before printing.')
+        # Provisional 3D sign products. Customer prices use current online comparables;
+        # internal costs are placeholder estimates backsolved to the configured 40% margin
+        # at the default $35/hr labor and 10% overhead, not supplier quotations.
+        additions.update({
+            '3D Printed Desk Logo Sign': dict(
+                category='3D Printed Signs', storefront_categories=['3D Printed Signs','Signs'],
+                unit='piece', sell_per_sqft='173.2', cost_per_sqft='173.2',
+                setup_price='0', setup_cost='0', waste_percent='0', labor_minutes_per_unit='20',
+                minimum_price='0', min_quantity='1', max_quantity='100',
+                default_width='5', default_height='3.5', min_width='5', min_height='3.5',
+                max_width='5', max_height='3.5', instant=True, quantity_only=True,
+                quantity_only_note='Preset 5 x 3.5 inch indoor desk logo sign. Placeholder price: $59.99 each. Complex artwork or special finishes require a custom quote.',
+                quantity_price_table=[
+                    {'quantity':1,'total':'59.99'},
+                    {'quantity':2,'total':'119.98'},
+                    {'quantity':5,'total':'299.95'},
+                    {'quantity':10,'total':'599.90'},
+                ],
+                price_table_base_width='5', price_table_base_height='3.5', price_table_size_weight='0',
+                description='Indoor freestanding 3D printed logo sign, 5 x 3.5 inches, up to two standard colors. Price is a placeholder pending final material and production-cost review. Complex artwork, custom finishes, or larger sizes need a custom quote.'
+            ),
+            'Raised 3D Logo Wall Sign': dict(
+                category='3D Printed Signs', storefront_categories=['3D Printed Signs','Signs','Storefront'],
+                unit='piece', sell_per_sqft='83.34', cost_per_sqft='83.34',
+                setup_price='0', setup_cost='0', waste_percent='0', labor_minutes_per_unit='45',
+                minimum_price='0', min_quantity='1', max_quantity='100',
+                default_width='12', default_height='8', min_width='12', min_height='8',
+                max_width='12', max_height='8', instant=True, quantity_only=True,
+                quantity_only_note='Preset 12 x 8 inch unlit indoor wall logo sign. Placeholder price: $149.99 each. Mounting and installation are quoted separately.',
+                quantity_price_table=[
+                    {'quantity':1,'total':'149.99'},
+                    {'quantity':2,'total':'299.98'},
+                    {'quantity':5,'total':'749.95'},
+                    {'quantity':10,'total':'1499.90'},
+                ],
+                price_table_base_width='12', price_table_base_height='8', price_table_size_weight='0',
+                description='Raised 3D printed indoor logo sign, 12 x 8 inches, unlit. Placeholder price pending final material and production-cost review. Mounting hardware, installation, detailed artwork conversion, or custom finish may add cost; request a custom quote for those options.'
+            ),
+            'Illuminated 3D Logo Sign': dict(
+                category='3D Printed Signs', storefront_categories=['3D Printed Signs','Signs','Storefront'],
+                unit='piece', sell_per_sqft='315.7', cost_per_sqft='315.7',
+                setup_price='0', setup_cost='0', waste_percent='0', labor_minutes_per_unit='60',
+                minimum_price='0', min_quantity='1', max_quantity='100',
+                default_width='12', default_height='8', min_width='12', min_height='8',
+                max_width='12', max_height='8', instant=True, quantity_only=True,
+                quantity_only_note='Preset 12 x 8 inch indoor illuminated logo sign. Placeholder price: $449.99 each. Lighting color and power setup are confirmed before production.',
+                quantity_price_table=[
+                    {'quantity':1,'total':'449.99'},
+                    {'quantity':2,'total':'899.98'},
+                    {'quantity':5,'total':'2249.95'},
+                    {'quantity':10,'total':'4499.90'},
+                ],
+                price_table_base_width='12', price_table_base_height='8', price_table_size_weight='0',
+                description='Preset 12 x 8 inch indoor illuminated 3D logo sign. Placeholder price pending final material and production-cost review. Lighting color and power setup are confirmed before production. Larger signs, premium finishes, or installation require a custom quote.'
+            ),
+        })
         for product_name, values in additions.items():
             if conn.execute('SELECT id FROM products WHERE name=?', (product_name,)).fetchone():
                 continue
