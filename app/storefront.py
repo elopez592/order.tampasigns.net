@@ -406,7 +406,7 @@ def upgrade_catalog(database):
         # at the default $35/hr labor and 10% overhead, not supplier quotations.
         additions.update({
             '3D Printed Desk Logo Sign': dict(
-                category='3D Printed Signs', storefront_categories=['3D Printed Signs','Signs'],
+                category='Signs', storefront_categories=['Signs'],
                 unit='piece', sell_per_sqft='173.2', cost_per_sqft='173.2',
                 setup_price='0', setup_cost='0', waste_percent='0', labor_minutes_per_unit='20',
                 minimum_price='0', min_quantity='1', max_quantity='100',
@@ -423,7 +423,7 @@ def upgrade_catalog(database):
                 description='Indoor freestanding 3D printed logo sign, 5 x 3.5 inches, up to two standard colors. Price is a placeholder pending final material and production-cost review. Complex artwork, custom finishes, or larger sizes need a custom quote.'
             ),
             'Raised 3D Logo Wall Sign': dict(
-                category='3D Printed Signs', storefront_categories=['3D Printed Signs','Signs','Storefront'],
+                category='Signs', storefront_categories=['Signs','Storefront'],
                 unit='piece', sell_per_sqft='83.34', cost_per_sqft='83.34',
                 setup_price='0', setup_cost='0', waste_percent='0', labor_minutes_per_unit='45',
                 minimum_price='0', min_quantity='1', max_quantity='100',
@@ -440,7 +440,7 @@ def upgrade_catalog(database):
                 description='Raised 3D printed indoor logo sign, 12 x 8 inches, unlit. Placeholder price pending final material and production-cost review. Mounting hardware, installation, detailed artwork conversion, or custom finish may add cost; request a custom quote for those options.'
             ),
             'Illuminated 3D Logo Sign': dict(
-                category='3D Printed Signs', storefront_categories=['3D Printed Signs','Signs','Storefront'],
+                category='Signs', storefront_categories=['Signs','Storefront'],
                 unit='piece', sell_per_sqft='315.7', cost_per_sqft='315.7',
                 setup_price='0', setup_cost='0', waste_percent='0', labor_minutes_per_unit='60',
                 minimum_price='0', min_quantity='1', max_quantity='100',
