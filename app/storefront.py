@@ -467,6 +467,18 @@ def upgrade_catalog(database):
                          (product_name, category, product_workflow, json.dumps(cfg), now()))
 
 
+        # Upgrade existing fixed-size listings and newly seeded catalogs once.
+        row = conn.execute('SELECT id, config FROM products WHERE name=?', ('Raised 3D Logo Wall Sign',)).fetchone()
+        if row:
+            cfg = json.loads(row['config'])
+            if cfg.get('quantity_only') and cfg.get('quantity_price_table'):
+                cfg.update(quantity_only=False, quantity_only_note='', quantity_price_table=[],
+                           unit='sqft', sell_per_sqft='225', min_width='1', min_height='1',
+                           max_width='48', max_height='48', minimum_price='0',
+                           description='Unlit indoor 3D printed wall logo. Enter the overall width and height of the assembled logo in inches. Standard designs are $225 per square foot, with a $149.99 minimum per sign. Detailed artwork, intricate shapes, specialty finishes, hardware and installation are quoted separately.')
+                conn.execute('UPDATE products SET config=?,version=version+1,updated_at=? WHERE id=?',
+                             (json.dumps(validate_config(cfg)), now(), row['id']))
+
         # Remove the retired draft label only from the original notes on the three released presets.
         # Leave owner-edited copy and all price inputs alone.
         published_sign_notes = {
