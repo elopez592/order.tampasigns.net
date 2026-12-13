@@ -412,7 +412,7 @@ def upgrade_catalog(database):
                 minimum_price='0', min_quantity='1', max_quantity='100',
                 default_width='5', default_height='3.5', min_width='5', min_height='3.5',
                 max_width='5', max_height='3.5', instant=True, quantity_only=True,
-                quantity_only_note='Preset 5 x 3.5 inch indoor desk logo sign. $59.99 each. Complex artwork or special finishes require a custom quote.',
+                quantity_only_note='5 x 3.5 inch indoor desk logo sign. $59.99 each. Complex artwork or special finishes require a custom quote.',
                 quantity_price_table=[
                     {'quantity':1,'total':'59.99'},
                     {'quantity':2,'total':'119.98'},
@@ -429,7 +429,7 @@ def upgrade_catalog(database):
                 minimum_price='0', min_quantity='1', max_quantity='100',
                 default_width='12', default_height='8', min_width='12', min_height='8',
                 max_width='12', max_height='8', instant=True, quantity_only=True,
-                quantity_only_note='Preset 12 x 8 inch unlit indoor wall logo sign. $149.99 each. Mounting and installation are quoted separately.',
+                quantity_only_note='12 x 8 inch unlit indoor wall logo sign. $149.99 each. Mounting and installation are quoted separately.',
                 quantity_price_table=[
                     {'quantity':1,'total':'149.99'},
                     {'quantity':2,'total':'299.98'},
@@ -446,7 +446,7 @@ def upgrade_catalog(database):
                 minimum_price='0', min_quantity='1', max_quantity='100',
                 default_width='12', default_height='8', min_width='12', min_height='8',
                 max_width='12', max_height='8', instant=True, quantity_only=True,
-                quantity_only_note='Preset 12 x 8 inch indoor illuminated logo sign. $449.99 each. Lighting color and power setup are confirmed before production.',
+                quantity_only_note='12 x 8 inch indoor illuminated logo sign. $449.99 each. Lighting color and power setup are confirmed before production.',
                 quantity_price_table=[
                     {'quantity':1,'total':'449.99'},
                     {'quantity':2,'total':'899.98'},
@@ -454,7 +454,7 @@ def upgrade_catalog(database):
                     {'quantity':10,'total':'4499.90'},
                 ],
                 price_table_base_width='12', price_table_base_height='8', price_table_size_weight='0',
-                description='Preset 12 x 8 inch indoor illuminated 3D logo sign. Lighting color and power setup are confirmed before production. Larger signs, premium finishes, or installation require a custom quote.'
+                description='12 x 8 inch indoor illuminated 3D logo sign. Lighting color and power setup are confirmed before production. Larger signs, premium finishes, or installation require a custom quote.'
             ),
         })
         additions['Illuminated House and Building Numbers'] = dict(
@@ -499,8 +499,14 @@ def upgrade_catalog(database):
             row = conn.execute('SELECT id,config FROM products WHERE name=?', (name,)).fetchone()
             if row:
                 cfg = json.loads(row['config'])
+                original = cfg.copy()
                 if cfg.get('quantity_only_note') == draft_note:
                     cfg['quantity_only_note'] = draft_note.replace('Placeholder price: ', '', 1)
+                for field in ('quantity_only_note', 'description'):
+                    value = cfg.get(field, '')
+                    if value.startswith('Preset '):
+                        cfg[field] = value[len('Preset '):]
+                if cfg != original:
                     conn.execute('UPDATE products SET config=?,version=version+1,updated_at=? WHERE id=?',
                                  (json.dumps(cfg), now(), row['id']))
 
