@@ -473,11 +473,12 @@ def upgrade_catalog(database):
             cfg = json.loads(row['config'])
             legacy_preset = cfg.get('quantity_only') and cfg.get('quantity_price_table')
             old_area_rate = str(cfg.get('sell_per_sqft')).split('.')[0] == '225' and '$149.99 minimum per sign' in cfg.get('description', '')
-            if legacy_preset or old_area_rate:
+            retired_minimum = '$85 minimum per sign' in cfg.get('description', '')
+            if legacy_preset or old_area_rate or retired_minimum:
                 cfg.update(quantity_only=False, quantity_only_note='', quantity_price_table=[],
                            unit='sqft', sell_per_sqft='127.50', min_width='1', min_height='1',
                            max_width='48', max_height='48', minimum_price='0',
-                           description='Unlit indoor 3D printed wall logo. Enter the overall width and height of the assembled logo in inches. Standard designs are $127.50 per square foot, with an $85 minimum per sign. A 12 × 8 inch sign is $85. Detailed artwork, intricate shapes, specialty finishes, hardware and installation are quoted separately.')
+                           description='Unlit indoor 3D printed wall logo. Enter the overall width and height of the assembled logo in inches. Standard designs are $127.50 per square foot. A 12 × 8 inch sign is $85. The standard $35 order minimum applies to the cart. Detailed artwork, intricate shapes, specialty finishes, hardware and installation are quoted separately.')
                 conn.execute('UPDATE products SET config=?,version=version+1,updated_at=? WHERE id=?',
                              (json.dumps(validate_config(cfg)), now(), row['id']))
 

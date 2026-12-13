@@ -685,7 +685,7 @@ def calculate(conn, items: list, staff=False, wholesale_client_id=None) -> dict:
         line_minimum = 0 if cart_minimum_only_product(row['name'], row['category']) else cents(cfg['minimum_price'])
         sell = max(cent_round(calculated), line_minimum, floor)
         if row['name'] == 'Raised 3D Logo Wall Sign' and not cfg.get('quantity_only'):
-            unit_cents = max(8500, cent_round(area * D(cfg['sell_per_sqft']) * 100))
+            unit_cents = cent_round(area * D(cfg['sell_per_sqft']) * 100)
             sell = unit_cents * qty
         if row['name'] == 'Acrylic Signs':
             unit_price = acrylic_base_price(width, height)
