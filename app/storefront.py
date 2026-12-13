@@ -412,7 +412,7 @@ def upgrade_catalog(database):
                 minimum_price='0', min_quantity='1', max_quantity='100',
                 default_width='5', default_height='3.5', min_width='5', min_height='3.5',
                 max_width='5', max_height='3.5', instant=True, quantity_only=True,
-                quantity_only_note='Preset 5 x 3.5 inch indoor desk logo sign. Placeholder price: $59.99 each. Complex artwork or special finishes require a custom quote.',
+                quantity_only_note='Preset 5 x 3.5 inch indoor desk logo sign. $59.99 each. Complex artwork or special finishes require a custom quote.',
                 quantity_price_table=[
                     {'quantity':1,'total':'59.99'},
                     {'quantity':2,'total':'119.98'},
@@ -420,7 +420,7 @@ def upgrade_catalog(database):
                     {'quantity':10,'total':'599.90'},
                 ],
                 price_table_base_width='5', price_table_base_height='3.5', price_table_size_weight='0',
-                description='Indoor freestanding 3D printed logo sign, 5 x 3.5 inches, up to two standard colors. Price is a placeholder pending final material and production-cost review. Complex artwork, custom finishes, or larger sizes need a custom quote.'
+                description='Indoor freestanding 3D printed logo sign, 5 x 3.5 inches, up to two standard colors. Complex artwork, custom finishes, or larger sizes need a custom quote.'
             ),
             'Raised 3D Logo Wall Sign': dict(
                 category='Signs', storefront_categories=['Signs','Storefront'],
@@ -429,7 +429,7 @@ def upgrade_catalog(database):
                 minimum_price='0', min_quantity='1', max_quantity='100',
                 default_width='12', default_height='8', min_width='12', min_height='8',
                 max_width='12', max_height='8', instant=True, quantity_only=True,
-                quantity_only_note='Preset 12 x 8 inch unlit indoor wall logo sign. Placeholder price: $149.99 each. Mounting and installation are quoted separately.',
+                quantity_only_note='Preset 12 x 8 inch unlit indoor wall logo sign. $149.99 each. Mounting and installation are quoted separately.',
                 quantity_price_table=[
                     {'quantity':1,'total':'149.99'},
                     {'quantity':2,'total':'299.98'},
@@ -437,7 +437,7 @@ def upgrade_catalog(database):
                     {'quantity':10,'total':'1499.90'},
                 ],
                 price_table_base_width='12', price_table_base_height='8', price_table_size_weight='0',
-                description='Raised 3D printed indoor logo sign, 12 x 8 inches, unlit. Placeholder price pending final material and production-cost review. Mounting hardware, installation, detailed artwork conversion, or custom finish may add cost; request a custom quote for those options.'
+                description='Raised 3D printed indoor logo sign, 12 x 8 inches, unlit. Mounting hardware, installation, detailed artwork conversion, or custom finish may add cost; request a custom quote for those options.'
             ),
             'Illuminated 3D Logo Sign': dict(
                 category='Signs', storefront_categories=['Signs','Storefront'],
@@ -446,7 +446,7 @@ def upgrade_catalog(database):
                 minimum_price='0', min_quantity='1', max_quantity='100',
                 default_width='12', default_height='8', min_width='12', min_height='8',
                 max_width='12', max_height='8', instant=True, quantity_only=True,
-                quantity_only_note='Preset 12 x 8 inch indoor illuminated logo sign. Placeholder price: $449.99 each. Lighting color and power setup are confirmed before production.',
+                quantity_only_note='Preset 12 x 8 inch indoor illuminated logo sign. $449.99 each. Lighting color and power setup are confirmed before production.',
                 quantity_price_table=[
                     {'quantity':1,'total':'449.99'},
                     {'quantity':2,'total':'899.98'},
@@ -454,7 +454,7 @@ def upgrade_catalog(database):
                     {'quantity':10,'total':'4499.90'},
                 ],
                 price_table_base_width='12', price_table_base_height='8', price_table_size_weight='0',
-                description='Preset 12 x 8 inch indoor illuminated 3D logo sign. Placeholder price pending final material and production-cost review. Lighting color and power setup are confirmed before production. Larger signs, premium finishes, or installation require a custom quote.'
+                description='Preset 12 x 8 inch indoor illuminated 3D logo sign. Lighting color and power setup are confirmed before production. Larger signs, premium finishes, or installation require a custom quote.'
             ),
         })
         for product_name, values in additions.items():
@@ -466,6 +466,22 @@ def upgrade_catalog(database):
             conn.execute('INSERT INTO products(name,category,active,public,workflow_id,config,updated_at) VALUES(?,?,1,1,?,?,?)',
                          (product_name, category, product_workflow, json.dumps(cfg), now()))
 
+
+        # Remove the retired draft label only from the original notes on the three released presets.
+        # Leave owner-edited copy and all price inputs alone.
+        published_sign_notes = {
+            "3D Printed Desk Logo Sign": "Preset 5 x 3.5 inch indoor desk logo sign. Placeholder price: $59.99 each. Complex artwork or special finishes require a custom quote.",
+            "Raised 3D Logo Wall Sign": "Preset 12 x 8 inch unlit indoor wall logo sign. Placeholder price: $149.99 each. Mounting and installation are quoted separately.",
+            "Illuminated 3D Logo Sign": "Preset 12 x 8 inch indoor illuminated logo sign. Placeholder price: $449.99 each. Lighting color and power setup are confirmed before production.",
+        }
+        for name, draft_note in published_sign_notes.items():
+            row = conn.execute('SELECT id,config FROM products WHERE name=?', (name,)).fetchone()
+            if row:
+                cfg = json.loads(row['config'])
+                if cfg.get('quantity_only_note') == draft_note:
+                    cfg['quantity_only_note'] = draft_note.replace('Placeholder price: ', '', 1)
+                    conn.execute('UPDATE products SET config=?,version=version+1,updated_at=? WHERE id=?',
+                                 (json.dumps(cfg), now(), row['id']))
 
         # Apply the shop-wide $35 cart minimum to standard print products,
         # including saved products from earlier versions. Existing fabricated
