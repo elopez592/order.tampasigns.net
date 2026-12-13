@@ -457,6 +457,12 @@ def upgrade_catalog(database):
                 description='Preset 12 x 8 inch indoor illuminated 3D logo sign. Lighting color and power setup are confirmed before production. Larger signs, premium finishes, or installation require a custom quote.'
             ),
         })
+        additions['Illuminated House and Building Numbers'] = dict(
+            category='Signs', storefront_categories=['Signs','Storefront'], unit='piece',
+            instant=False, quote_only=True, default_width='28', default_height='8',
+            minimum_price='0', setup_price='0', setup_cost='0', labor_minutes_per_unit='0',
+            sell_per_sqft='0', cost_per_sqft='0', max_quantity='100',
+            description='Custom 3D printed illuminated address numbers for homes, offices and multi-building properties. Choose a shared plaque or individual numerals. Enter the characters and approximate overall size for one sign. We quote the lighting, mounting surface, exposure and installation scope for your location.')
         for product_name, values in additions.items():
             if conn.execute('SELECT id FROM products WHERE name=?', (product_name,)).fetchone():
                 continue
